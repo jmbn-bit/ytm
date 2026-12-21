@@ -16,7 +16,7 @@ jobs:
       - name: Checkout private repo
         uses: actions/checkout@v4
         with:
-          repository: tempforjmf-creator/youtube-music
+          repository: jmbn-bit/ytm-priv
           path: youtube-scraper-private
           token: ${{ secrets.PAT_YOUTUBE_MUSIC }}
 
