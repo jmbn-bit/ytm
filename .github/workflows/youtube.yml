@@ -1,0 +1,59 @@
+name: Update YouTube Chart
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update-youtube-chart:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout public repo
+        uses: actions/checkout@v4
+
+      - name: Checkout private repo
+        uses: actions/checkout@v4
+        with:
+          repository: tempforjmf-creator/youtube-music
+          path: youtube-scraper-private
+          token: ${{ secrets.PAT_YOUTUBE_MUSIC }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: youtube-scraper-private
+        run: npm install
+
+      - name: Move data to private repo
+        run: |
+          mkdir -p data youtube-scraper-private/data
+          cp data/*.json youtube-scraper-private/data/ 2>/dev/null || echo "Belum ada data lama, mulai dari kosong"
+
+      - name: Run YouTube scraper
+        working-directory: youtube-scraper-private
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node youtube.js
+
+      - name: Move generated files back
+        run: |
+          cp -f youtube-scraper-private/data/*.json data/ 2>/dev/null || echo "Scraper tidak menghasilkan file JSON"
+
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ls data/*.json >/dev/null 2>&1; then
+            git add data/*.json
+          else
+            echo "Tidak ada file di data/, dilewati"
+          fi
+
+          git diff --staged --quiet || git commit -m "Update YouTube chart"
+          git push
