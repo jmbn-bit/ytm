@@ -1,9 +1,8 @@
 {
-  "updatedAt": "20/06/2026, 01:05:16 KST",
-  "latestDates": {
-    "weekly": "2026-06-11",
-    "daily": "2026-06-18"
-  },
+  "updatedAt": "22/12/2026, 00:26:18 KST",
+  "source": "YouTube Data API - Trending Music",
+  "countriesChecked": 62,
+  "countriesFailed": 0,
   "totalEntries": 0,
   "entries": [],
   "summary": []
